@@ -8,10 +8,11 @@ import pandas as pd
 from src.config import (
     generic_column_clean as cfg,
     program_faculty_config as cfg_facultad,
+    activity_seccion_config as cfg_column_ref,
 )
 from src.cleaners import (
     generic_columns_cleaner,
-    program_faculty_cleaner,
+    generic_reference_cleaner,
 )
 
 
@@ -38,32 +39,32 @@ def run_pipeline_generic():
     print(f"\n💾 Guardado exitoso en: {ruta_salida.name}")
 
 
-def run_faculty_pipeline():
-    print("🚀 Iniciando Pipeline de Facultad por Programa...")
+def run_column_reference_pipeline():
+    print(f"🚀 Iniciando Pipeline de {cfg_column_ref.cfg_column_ref["columna_fuente"]} por {cfg_column_ref.cfg_column_ref["columna_destino"]}...")
     db = pd.read_csv(cfg.PATH_BASE2026)
 
     # Ejecutar el pipeline de facultad por programa
-    db, df_hitl_facultad = (
-        program_faculty_cleaner.procesar_facultad_por_programa(
+    db, df_hitl_column_ref = (
+        generic_reference_cleaner.completar_columna_por_referencia(
             db,
-            cfg_facultad.cfg_facultad,
+            cfg_column_ref.cfg_column_ref,
         )
     )
 
     # Guardar resultados
-    db.to_csv(cfg_facultad.cfg_facultad["df_actualizado_out"], index=False)
-    df_hitl_facultad.to_csv(
-        cfg_facultad.cfg_facultad["fuzzy_out_path"],
+    db.to_csv(cfg_column_ref.cfg_column_ref["df_actualizado_out"], index=False)
+    df_hitl_column_ref.to_csv(
+        cfg_column_ref.cfg_column_ref["fuzzy_out_path"],
         index=False,
     )
 
     print(
         f"\n💾 Guardado exitoso en: "
-        f"{cfg_facultad.cfg_facultad['df_actualizado_out'].name}"
+        f"{cfg_column_ref.cfg_column_ref['df_actualizado_out'].name}"
     )
     print(
         f"💾 Diccionario Fuzzy guardado en: "
-        f"{cfg_facultad.cfg_facultad['fuzzy_out_path'].name}"
+        f"{cfg_column_ref.cfg_column_ref['fuzzy_out_path'].name}"
     )
 
 
@@ -82,7 +83,7 @@ def main():
             run_pipeline_generic()
             break
         elif opcion == "2":
-            run_faculty_pipeline()
+            run_column_reference_pipeline()
             break
         elif opcion == "0":
             print("👋 Saliendo...")

@@ -49,96 +49,101 @@ PIPELINE_COLUMNAS = [
     {
         "columna_origen": "Actividad",
         "columna_destino": "Actividad_Clean",
-        "actualizar": False,
+        "actualizar": True,
+        "diccionarios_mapeo_paths": [
+                    INPUT_DIR / "dict_actividades.csv"
+                ],
         "remover_conectores": True,
         "extraer_codigo": False,
         "aplicar_fuzzy": True,
         "umbral_fuzzy": 88,
         "fuzzy_out_path": OUTPUT_FUZZY_DIR / "hitl_diccionario_actividad.csv"
     },
-        {
-        "columna_origen": "Seccion",
-        "columna_destino": "Seccion_Clean",
-        "actualizar": False,
-        "remover_conectores": True,
-        "extraer_codigo": False,
-        "aplicar_fuzzy": True,
-        "umbral_fuzzy": 88,
-        "fuzzy_out_path": OUTPUT_FUZZY_DIR / "hitl_diccionario_seccion.csv"
-    },
-        {
-        "columna_origen": "Tipo Documento",
-        "columna_destino": "Tipo Documento_Clean",
-        "actualizar": False,
-        "remover_conectores": True,
-        "extraer_codigo": False,
-        "aplicar_fuzzy": True,
-        "umbral_fuzzy": 88,
-        "fuzzy_out_path": OUTPUT_FUZZY_DIR / "hitl_diccionario_tipo_documento.csv"
-    },
-    {
-        "columna_origen": "Estamento",
-        "columna_destino": "Estamento_Clean",
-        "actualizar": False,
-        "remover_conectores": True,
-        "extraer_codigo": False,
-        "aplicar_fuzzy": True,
-        "umbral_fuzzy": 88,
-        "fuzzy_out_path": OUTPUT_FUZZY_DIR / "hitl_diccionario_estamento.csv"
-    },
-    {
-        "columna_origen": "Programa Academico/ Area /Dependencia",
-        "columna_destino": "Programa Academico/ Area /Dependencia_Clean",
-        "actualizar": False,
-        "remover_conectores": True,
-        "catalogo_codigo_path": MAPPING_DIR / "dict_codigo_programa.csv",
-        "catalogo_codigo_out": OUTPUT_DF_DIR / "dict_codigo_programa.csv",
-        "extraer_codigo": True,
-        "aplicar_fuzzy": True,
-        "umbral_fuzzy": 88,
-        "fuzzy_out_path": OUTPUT_FUZZY_DIR / "hitl_diccionario_programa.csv"
-    },
-    {
-        "columna_origen": "Facultad",
-        "columna_destino": "Facultad_Clean",
-        "actualizar": False,
-        "remover_conectores": True,
-        "extraer_codigo": False,
-        "aplicar_fuzzy": True,
-        "umbral_fuzzy": 88,
-        "fuzzy_out_path": OUTPUT_FUZZY_DIR / "hitl_diccionario_facultad.csv"
-    },
-    {
-        "columna_origen": "Sede",
-        "columna_destino": "Sede_Clean",
-        "actualizar": False,
-        "remover_conectores": True,
-        "extraer_codigo": False,
-        "aplicar_fuzzy": True,
-        "umbral_fuzzy": 88,
-        "fuzzy_out_path": OUTPUT_FUZZY_DIR / "hitl_diccionario_sede.csv"
-    },
-        {
-        "columna_origen": "Sexo",
-        "columna_destino": "Sexo_Clean",
-        "actualizar": False,
-        "remover_conectores": True,
-        "extraer_codigo": False,
-        "aplicar_fuzzy": True,
-        "umbral_fuzzy": 88,
-        "fuzzy_out_path": OUTPUT_FUZZY_DIR / "hitl_diccionario_sexo.csv"
-    },
+#     {
+#         "columna_origen": "Seccion",
+#         "columna_destino": "Seccion_Clean",
+#         "actualizar": False,
+#         "remover_conectores": True,
+#         "extraer_codigo": False,
+#         "aplicar_fuzzy": True,
+#         "umbral_fuzzy": 88,
+#         "fuzzy_out_path": OUTPUT_FUZZY_DIR / "hitl_diccionario_seccion.csv"
+#     },
+#         {
+#         "columna_origen": "Tipo Documento",
+#         "columna_destino": "Tipo Documento_Clean",
+#         "actualizar": False,
+#         "remover_conectores": True,
+#         "extraer_codigo": False,
+#         "aplicar_fuzzy": True,
+#         "umbral_fuzzy": 88,
+#         "fuzzy_out_path": OUTPUT_FUZZY_DIR / "hitl_diccionario_tipo_documento.csv"
+#     },
+#     {
+#         "columna_origen": "Estamento",
+#         "columna_destino": "Estamento_Clean",
+#         "actualizar": False,
+#         "remover_conectores": True,
+#         "extraer_codigo": False,
+#         "aplicar_fuzzy": True,
+#         "umbral_fuzzy": 88,
+#         "fuzzy_out_path": OUTPUT_FUZZY_DIR / "hitl_diccionario_estamento.csv"
+#     },
+#     {
+#         "columna_origen": "Programa Academico/ Area /Dependencia",
+#         "columna_destino": "Programa Academico/ Area /Dependencia_Clean",
+#         "actualizar": False,
+#         "remover_conectores": True,
+#         "catalogo_codigo_path": MAPPING_DIR / "dict_codigo_programa.csv",
+#         "catalogo_codigo_out": OUTPUT_DF_DIR / "dict_codigo_programa.csv",
+#         "extraer_codigo": True,
+#         "aplicar_fuzzy": True,
+#         "umbral_fuzzy": 88,
+#         "fuzzy_out_path": OUTPUT_FUZZY_DIR / "hitl_diccionario_programa.csv"
+#     },
+#     {
+#         "columna_origen": "Facultad",
+#         "columna_destino": "Facultad_Clean",
+#         "actualizar": False,
+#         "remover_conectores": True,
+#         "extraer_codigo": False,
+#         "aplicar_fuzzy": True,
+#         "umbral_fuzzy": 88,
+#         "fuzzy_out_path": OUTPUT_FUZZY_DIR / "hitl_diccionario_facultad.csv"
+#     },
+#     {
+#         "columna_origen": "Sede",
+#         "columna_destino": "Sede_Clean",
+#         "actualizar": False,
+#         "remover_conectores": True,
+#         "extraer_codigo": False,
+#         "aplicar_fuzzy": True,
+#         "umbral_fuzzy": 88,
+#         "fuzzy_out_path": OUTPUT_FUZZY_DIR / "hitl_diccionario_sede.csv"
+#     },
+#         {
+#         "columna_origen": "Sexo",
+#         "columna_destino": "Sexo_Clean",
+#         "actualizar": False,
+#         "remover_conectores": True,
+#         "extraer_codigo": False,
+#         "aplicar_fuzzy": True,
+#         "umbral_fuzzy": 88,
+#         "fuzzy_out_path": OUTPUT_FUZZY_DIR / "hitl_diccionario_sexo.csv"
+# },
 ]
-"""    {
-        "columna_origen": "Facultad",
-        "columna_destino": "Facultad_Clean",
-        "actualizar": False,
-        "diccionarios_mapeo_paths": [
-            MAPPING_DIR / "dict_facultades.csv",
-        ],
-        "remover_conectores": True,
-        "extraer_codigo": False,
-        "aplicar_fuzzy": True,
-        "umbral_fuzzy": 88,
-        "fuzzy_out_path": OUTPUT_FUZZY_DIR / "hitl_diccionario_facultad.csv"
-    },"""
+
+
+#    {
+#         "columna_origen": "Facultad",
+#         "columna_destino": "Facultad_Clean",
+#         "actualizar": False,
+#         "diccionarios_mapeo_paths": [
+#             MAPPING_DIR / "dict_facultades.csv",
+#         ],
+#         "remover_conectores": True,
+#         "extraer_codigo": False,
+#         "aplicar_fuzzy": True,
+#         "umbral_fuzzy": 88,
+#         "fuzzy_out_path": OUTPUT_FUZZY_DIR / "hitl_diccionario_facultad.csv"
+#     },

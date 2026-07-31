@@ -173,46 +173,56 @@ def emparejar_texto_a_catalogo(serie, catalogo_mapeo, umbral=80, scorer=fuzz.tok
     return mapeo_final, trazabilidad
 
 
-def generar_mapa_verificacion_programa_facultad(df, col_prog, col_fac):
+def generar_mapa_verificacion_columna_referencia(df, col_fuente, col_destino):
     """
     Arma un agrupamiento de VERIFICACIÓN con TODAS las combinaciones únicas
     de (col_fuente, col_destino) presentes en el df (ej. Programa_Clean vs
-    Facultad_Clean), sin filtrar por vacíos. A diferencia de
-    'obtener_valores_pendientes' (que solo mira lo que falta) o de
-    'df_fuzzy_hitl' (que solo mira lo que matcheó), este reporte cubre el
-    100% de los datos y sirve para detectar INCONSISTENCIAS: un mismo
-    Programa mapeado a más de una Facultad distinta a lo largo de la base.
+    Facultad_Clean, o Actividad_Clean vs Seccion_Clean), sin filtrar por
+    vacíos. A diferencia de 'obtener_valores_pendientes' (que solo mira lo
+    que falta) o de 'df_fuzzy_hitl' (que solo mira lo que matcheó), este
+    reporte cubre el 100% de los datos y sirve para detectar
+    INCONSISTENCIAS: un mismo valor de col_fuente mapeado a más de un valor
+    distinto de col_destino a lo largo de la base.
+
+    Es genérica: funciona para cualquier par columna_fuente -> columna_destino
+    del proyecto (Programa/Facultad, Actividad/Seccion, etc.).
 
     Args:
         df: DataFrame ya procesado.
-        col_prog: columna Programa (ej. Programa_Clean).
-        col_fac: columna Facultad (ej. Facultad_Clean).
+        col_fuente: columna de origen (ej. Programa_Clean, Actividad_Clean).
+        col_destino: columna a verificar (ej. Facultad_Clean, Seccion_Clean).
 
     Returns:
         DataFrame con columnas:
-            [col_prog, col_fac, "Cantidad_Registros",
-             "Facultades_Distintas", "Inconsistente"]
-        ordenado por col_prog y luego por Cantidad_Registros descendente.
-        Los vacíos de Facultad se muestran explícitamente como "(VACIO)".
+            [col_fuente, col_destino, "Cantidad_Registros",
+             "Valores_Distintos", "Inconsistente"]
+        ordenado por col_fuente y luego por Cantidad_Registros descendente.
+        Los vacíos de col_destino se muestran explícitamente como "(VACIO)".
     """
-    df_base = df[[col_prog, col_fac]].copy()
-    df_base[col_fac] = df_base[col_fac].replace("", pd.NA)
+    df_base = df[[col_fuente, col_destino]].copy()
+    df_base[col_destino] = df_base[col_destino].replace("", pd.NA)
 
     conteo = (
-        df_base.groupby([col_prog, col_fac], dropna=False)
+        df_base.groupby([col_fuente, col_destino], dropna=False)
         .size()
         .reset_index(name="Cantidad_Registros")
     )
-    conteo[col_fac] = conteo[col_fac].fillna("(VACIO)")
+    conteo[col_destino] = conteo[col_destino].fillna("(VACIO)")
 
-    conteo["Facultades_Distintas"] = conteo.groupby(col_prog)[col_fac].transform("nunique")
-    conteo["Inconsistente"] = conteo["Facultades_Distintas"] > 1
+    conteo["Valores_Distintos"] = conteo.groupby(col_fuente)[col_destino].transform("nunique")
+    conteo["Inconsistente"] = conteo["Valores_Distintos"] > 1
 
     conteo = conteo.sort_values(
-        [col_prog, "Cantidad_Registros"], ascending=[True, False]
+        [col_fuente, "Cantidad_Registros"], ascending=[True, False]
     ).reset_index(drop=True)
 
     return conteo
+
+
+# Alias de compatibilidad: el nombre anterior seguía usándose específicamente
+# para Programa -> Facultad; ahora la función es genérica pero el alias
+# evita romper código previo que ya la importaba con el nombre viejo.
+generar_mapa_verificacion_programa_facultad = generar_mapa_verificacion_columna_referencia
 
 
 def obtener_valores_pendientes(df, col_fuente, col_destino):
@@ -251,30 +261,54 @@ def obtener_valores_pendientes(df, col_fuente, col_destino):
     return conteos
 
 
-def llenar_columna_por_mapeo(df, col_fuente, col_destino, mapeo):
+def llenar_columna_por_mapeo(df, col_fuente, col_destino, mapeo, solo_vacios=True):
     """
-    Completa únicamente los registros VACÍOS de 'col_destino', usando un mapeo
-    aplicado sobre los valores de 'col_fuente'. No sobreescribe valores que
-    ya existan en col_destino (enfoque conservador, igual que aplicar_mapeo_conservador,
-    pero cruzando columnas en vez de reemplazar dentro de la misma).
+    Aplica un mapeo {valor_col_fuente: valor_a_asignar} sobre 'col_destino',
+    tomando como llave los valores de 'col_fuente'.
 
     Args:
         df: DataFrame a modificar.
         col_fuente: columna que se usa como llave de búsqueda (ej. Programa_Clean).
-        col_destino: columna a completar (ej. Facultad_Clean).
+        col_destino: columna a completar/reemplazar (ej. Facultad_Clean).
         mapeo: dict {valor_col_fuente: valor_a_asignar_en_col_destino}.
+        solo_vacios: si True (default, modo CONSERVADOR), solo toca los
+            registros donde col_destino está vacío -- nunca pisa un valor
+            ya existente. Si False (modo REEMPLAZO), evalúa el mapeo sobre
+            TODOS los registros y sobreescribe col_destino en cualquiera
+            donde el mapeo tenga un match, tenga o no ya un valor.
+
+        En ambos casos, si un valor de col_fuente no está en el mapeo, el
+        valor original de col_destino se conserva (nunca se vacía por falta
+        de match).
 
     Returns:
         df modificado (misma referencia).
     """
-    mask_vacios = df[col_destino].isna() | (df[col_destino] == "")
+    if solo_vacios:
+        mask = df[col_destino].isna() | (df[col_destino] == "")
+        if not mask.any():
+            return df
+    else:
+        mask = pd.Series(True, index=df.index)
 
-    if not mask_vacios.any():
-        return df
-
-    valores_mapeados = df.loc[mask_vacios, col_fuente].map(mapeo)
-    df.loc[mask_vacios, col_destino] = valores_mapeados.where(
-        valores_mapeados.notna(), df.loc[mask_vacios, col_destino]
+    valores_mapeados = df.loc[mask, col_fuente].map(mapeo)
+    df.loc[mask, col_destino] = valores_mapeados.where(
+        valores_mapeados.notna(), df.loc[mask, col_destino]
     )
 
     return df
+
+
+def reemplazar_columna_por_mapeo(df, col_fuente, col_destino, mapeo):
+    """
+    Variante EXPLÍCITA de 'llenar_columna_por_mapeo' en modo reemplazo:
+    sobreescribe 'col_destino' en TODOS los registros donde el mapeo tenga
+    un match (no solo en los vacíos). Se deja como función aparte -- en vez
+    de solo un parámetro -- porque es una operación destructiva y conviene
+    que sea explícita en el código/llamado, no un booleano que se pueda
+    pasar por accidente.
+
+    Los registros sin match en el mapeo conservan su valor original de
+    col_destino (nunca se vacían).
+    """
+    return llenar_columna_por_mapeo(df, col_fuente, col_destino, mapeo, solo_vacios=False)

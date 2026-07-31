@@ -9,16 +9,19 @@ HITL_DIR = BASE_DIR / "src/hitl"
 # -------------------------------------------------------------------
 # CONFIG - Modo 2: Pipeline completo (primera corrida, desde cero)
 # -------------------------------------------------------------------
-cfg_facultad = {
-    "columna_programa": "Programa Academico/ Area /Dependencia_Clean",
-    "columna_facultad": "Facultad_Clean",
-    "catalogo_facultad_path": MAPPING_DIR / "dict_programa_facultad.csv",
+cfg_column_ref = {
+    "columna_fuente": "Programa Academico/ Area /Dependencia_Clean",
+    "columna_destino": "Facultad_Clean",
+    "catalogo_referencia_path": MAPPING_DIR / "dict_programa_facultad.csv",
     "umbral_fuzzy": 80,
     "actualizar": False,
+    "solo_completar_vacios": True,
     "fuzzy_out_path": HITL_DIR / "hitl_facultad_por_programa.csv",
     "pendientes_out_path": HITL_DIR / "pendientes_facultad_por_programa.csv",
+    "mapa_verificacion_out_path": DATA_DIR / "output",
     "df_actualizado_out": DATA_DIR / "output/db2026_clean_con_facultad.csv",
 }
+
 """
 cfg_facultad = {
     "columna_programa": "Programa Academico/ Area /Dependencia_Clean",
