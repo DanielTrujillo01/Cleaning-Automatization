@@ -5,6 +5,8 @@ Ejecución del pipeline dinámico genérico sobre N columnas.
 """
 
 import pandas as pd
+import subprocess
+import sys
 from src.config import (
     generic_column_clean as cfg,
     program_faculty_config as cfg_facultad,
@@ -75,6 +77,7 @@ def main():
         print("====================================")
         print("1. Pipeline genérico")
         print("2. Pipeline Facultad por Programa")
+        print("3. Interfaz iterativa de agrupamiento")
         print("0. Salir")
 
         opcion = input("\nSeleccione una opción: ").strip()
@@ -84,6 +87,12 @@ def main():
             break
         elif opcion == "2":
             run_column_reference_pipeline()
+            break
+        elif opcion == "3":
+            subprocess.run(
+                [sys.executable, "-m", "streamlit", "run", "app_revision.py"],
+                check=False,
+            )
             break
         elif opcion == "0":
             print("👋 Saliendo...")

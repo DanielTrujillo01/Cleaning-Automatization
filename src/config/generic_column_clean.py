@@ -17,8 +17,8 @@ HITL_DIR = BASE_DIR / "src/hitl"
 OUTPUT_DF_DIR = BASE_DIR / "data/output"
 OUTPUT_FUZZY_DIR = BASE_DIR / "src/hitl"
 
-PATH_BASE2026 = INPUT_DIR / "base2026.csv"
-PATH_OUT_BASE_CLEAN = OUTPUT_DF_DIR / "db2026_clean.csv"
+PATH_BASE2026 = INPUT_DIR / "2025 completo.csv"
+PATH_OUT_BASE_CLEAN = OUTPUT_DF_DIR / "2025 completo_clean.csv"
 
 
 
@@ -47,12 +47,9 @@ PATH_OUT_BASE_CLEAN = OUTPUT_DF_DIR / "db2026_clean.csv"
 """
 PIPELINE_COLUMNAS = [
     {
-        "columna_origen": "Actividad",
-        "columna_destino": "Actividad_Clean",
+        "columna_origen": "Sexo",
+        "columna_destino": "Sexo",
         "actualizar": True,
-        "diccionarios_mapeo_paths": [
-                    INPUT_DIR / "dict_actividades.csv"
-                ],
         "remover_conectores": True,
         "extraer_codigo": False,
         "aplicar_fuzzy": True,
